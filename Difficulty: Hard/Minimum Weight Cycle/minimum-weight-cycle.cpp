@@ -1,85 +1,34 @@
-//{ Driver Code Starts
-#include <bits/stdc++.h>
-using namespace std;
-
-
-// } Driver Code Ends
-
 class Solution {
   public:
-    int dijkstra(int src, int dest, int V, vector<vector<int>>adj[]){
-        vector<int>dist(V, 1e9);
-        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>>pq;
-        pq.push({0, src});
-        dist[src]=0;
-        while(!pq.empty()){
-            auto &it=pq.top();
-            int node=it.second;
-            int d=it.first;
-            pq.pop();
-            
-            for(auto& it:adj[node]){
-                int adjN=it[0];
-                int adjW=it[1];
-                if((node==src && adjN==dest) || (node==dest && adjN==src)) continue;
-                if(d+adjW<dist[adjN]){
-                    dist[adjN]=d+adjW;
-                    pq.push({dist[adjN], adjN});
+    int findMinCycle(vector<vector<vector<int>>>& adj) {
+            int n = adj.size();
+            int ans = INT_MAX;
+            vector<tuple<int,int,int>> edges;
+            for (int u = 0; u < n; u++) {
+                for (auto &p : adj[u]) {
+                    int v = p[0], w = p[1];
+                    if (u < v) edges.emplace_back(u, v, w);
                 }
             }
-        }
-        
-        return dist[dest];
-    }
-  
-    int findMinCycle(int V, vector<vector<int>>& edges) {
-        // code here
-        vector<vector<int>>adj[V];
-        for(auto &it:edges){
-            int u=it[0];
-            int v=it[1];
-            int w=it[2];
-            adj[u].push_back({v, w});
-            adj[v].push_back({u, w});
-        }
-        
-        int mini=1e9;
-        
-        for(int i=0; i<edges.size(); i++){
-            int dist=(dijkstra(edges[i][0], edges[i][1], V, adj));
-            if(dist!=1e9){
-                mini=min(mini, dist+edges[i][2]);
+            for (auto [u, v, w] : edges) {
+                vector<int> dist(n, INT_MAX);
+                dist[u] = 0;
+                priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> pq;
+                pq.push({0, u});
+                while (!pq.empty()) {
+                    auto [d, curr] = pq.top(); pq.pop();
+                    if (d > dist[curr]) continue;
+                    for (auto &p : adj[curr]) {
+                        int next = p[0], wt = p[1];
+                        if ((curr == u && next == v) || (curr == v && next == u)) continue;
+                        if (dist[next] > dist[curr] + wt) {
+                            dist[next] = dist[curr] + wt;
+                            pq.push({dist[next], next});
+                        }
+                    }
+                }
+                if (dist[v] != INT_MAX) ans = min(ans, dist[v] + w);
             }
+            return ans;
         }
-        
-        return mini;
-    }
 };
-
-
-//{ Driver Code Starts.
-
-int main() {
-    int t;
-    cin >> t;
-    while (t--) {
-        int V, E;
-        cin >> V >> E;
-        vector<vector<int>> edges;
-        int i = 0;
-        while (i++ < E) {
-            int u, v, w;
-            cin >> u >> v >> w;
-            edges.push_back({u, v, w});
-            edges.push_back({v, u, w});
-        }
-
-        Solution obj;
-        int res = obj.findMinCycle(V, edges);
-
-        cout << res << endl;
-    }
-
-    return 0;
-}
-// } Driver Code Ends
