@@ -1,50 +1,22 @@
-//{ Driver Code Starts
-#include <bits/stdc++.h>
-using namespace std;
-
-
-// } Driver Code Ends
 class Solution {
   public:
-    int m,n;
-    int ans=0;
-    int solve(string &str1,string &str2,int i,int j,vector<vector<int>>&dp){
-        if(i>=m || j>=n){
-            return 0;
+    int longCommSubstr(string& s1, string& s2) {
+            int m = s1.size(), n = s2.size();
+            if (m == 0 || n == 0) return 0;
+            vector<int> prev(n + 1, 0), curr(n + 1, 0);
+            int ans = 0;
+            for (int i = 1; i <= m; i++) {
+                for (int j = 1; j <= n; j++) {
+                    if (s1[i - 1] == s2[j - 1]) {
+                        curr[j] = prev[j - 1] + 1;
+                        ans = max(ans, curr[j]);
+                    } else {
+                        curr[j] = 0;
+                    }
+                }
+                prev = curr;
+                fill(curr.begin(), curr.end(), 0);
+            }
+            return ans;
         }
-        if(dp[i][j]!=-1){
-            return dp[i][j];
-        }
-        int count=0;
-        if(str1[i]==str2[j]){
-            count=1+solve(str1,str2,i+1,j+1,dp);
-            ans=max(ans,count);
-        }
-        int move1=solve(str1,str2,i+1,j,dp);
-        int move2=solve(str1,str2,i,j+1,dp);
-        return dp[i][j]=count;
-    }
-    int longestCommonSubstr(string str1, string str2) {
-        // your code here
-        m=str1.length();
-        n=str2.length();
-        vector<vector<int>>dp(m+1,vector<int>(n+1,-1));
-        solve(str1,str2,0,0,dp);
-        return ans;
-    }
 };
-
-//{ Driver Code Starts.
-
-int main() {
-    int t;
-    cin >> t;
-    while (t--) {
-        string s1, s2;
-        cin >> s1 >> s2;
-        Solution ob;
-
-        cout << ob.longestCommonSubstr(s1, s2) << endl;
-    }
-}
-// } Driver Code Ends
